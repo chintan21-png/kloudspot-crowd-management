@@ -1,75 +1,105 @@
-# React + TypeScript + Vite
+# Crowd Management Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + TypeScript analytics dashboard for monitoring site-level crowd occupancy, footfall, dwell time, demographic breakdowns, and visitor entry/exit records.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Authentication & Route Protection**
+  - Email/password login (`/login`) and user onboarding (`/signup`) using Formik + Yup validation
+  - JWT persistence with automatic `Authorization: Bearer <token>` header injection and `401` session expiration handling
+  - Protected dashboard routes (`/overview`, `/crowd-entries`) and public-only auth routes
+- **Multi-Site Switching**
+  - Header site selector powered by `GET /api/sites` and `GET /api/sites/{id}`
+  - Persists selected site across pages and sessions
+- **Overview Dashboard (`/overview`)**
+  - Summary KPI cards: **Live Occupancy**, **Today's Footfall**, and **Avg Dwell Time** with day-over-day comparison trends
+  - **Overall Occupancy** time-series area chart with a `LIVE` indicator for today's range
+  - **Demographics** donut chart (`Males` vs `Females`) and hourly **Demographics Analysis** trend chart
+  - Date picker and manual refresh controls
+- **Crowd Entries (`/crowd-entries`)**
+  - Paginated visitor entry/exit table showing visitor name, zone, sex/gender, entry time, exit time (or `Active` status), and dwell duration
+  - Date filter, rows-per-page selector (`10`, `25`, `50`), and page navigation controls
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Framework:** React 19, TypeScript, Vite
+- **Styling:** Tailwind CSS v4, Lucide Icons
+- **Data Fetching & State:** TanStack React Query, Axios, React Context
+- **Routing:** React Router v7
+- **Forms & Validation:** Formik, Yup
+- **Charts:** Recharts
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/
+├── api/                 # Axios client, interceptors, and API endpoint functions
+├── assets/              # Static images and SVG assets
+├── components/          # Shared UI, brand, and layout components (SiteSelector, Button, etc.)
+├── config/              # Environment configuration (env.ts)
+├── context/             # AuthContext and SiteContext providers
+├── features/
+│   ├── auth/            # Login/Signup forms, validation schemas, auth mutations
+│   ├── crowd-entries/   # Entry-exit table, pagination controls, query hook
+│   └── overview/        # KPI cards, Recharts visualizations, overview query hook
+├── hooks/               # Custom hooks (useAuth, useSite)
+├── layouts/             # Authenticated dashboard shell (sidebar + header)
+├── pages/               # Top-level route pages
+├── routes/              # ProtectedRoute and PublicOnlyRoute guards
+├── types/               # TypeScript interfaces for auth, sites, and analytics
+└── utils/               # Date/time formatting, JWT decoding, API error parsing
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Prerequisites
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js 18+ and npm
 
-```
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone <your-repo-url>
+   cd crowd-management
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Configure environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+   Update `.env` if needed:
+   ```env
+   VITE_API_BASE_URL=https://hiring-dev.internal.kloudspot.com
+   VITE_SITE_ID=avenue-mall
+   ```
+
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite development server |
+| `npm run build` | Type-check (`tsc -b`) and build for production |
+| `npm run lint` | Run ESLint across the project |
+| `npm run preview` | Preview the production build locally |
+
+## API Endpoints Integrated
+
+- **Auth:** `POST /api/auth/login`, `POST /api/user/create`
+- **Sites:** `GET /api/sites`, `GET /api/sites/{id}`
+- **Analytics:**
+  - `POST /api/analytics/dwell`
+  - `POST /api/analytics/footfall`
+  - `POST /api/analytics/occupancy`
+  - `POST /api/analytics/demographics`
+  - `POST /api/analytics/entry-exit`
